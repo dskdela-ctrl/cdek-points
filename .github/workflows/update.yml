@@ -1,0 +1,28 @@
+name: Обновить ПВЗ СДЭК
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node update.mjs
+        env:
+          CDEK_CLIENT_ID: ${{ secrets.CDEK_CLIENT_ID }}
+          CDEK_CLIENT_SECRET: ${{ secrets.CDEK_CLIENT_SECRET }}
+      - run: |
+          git config user.name "cdek-points"
+          git config user.email "cdek-points@users.noreply.github.com"
+          git add -A data
+          git diff --cached --quiet || git commit -m "Обновлён список ПВЗ"
+          git push
